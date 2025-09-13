@@ -3,6 +3,7 @@
 
 #nullable disable
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -18,10 +19,12 @@ using osu.Framework.Graphics.Sprites;
 using osu.Framework.Graphics.Textures;
 using osu.Framework.Input.Events;
 using osu.Game.Audio;
+using osu.Game.Beatmaps;
 using osu.Game.Beatmaps.Drawables.Cards;
 using osu.Game.Graphics;
 using osu.Game.Graphics.Sprites;
 using osu.Game.Graphics.Containers;
+using osu.Game.Input.Bindings;
 using osu.Game.Online.API;
 using osu.Game.Online.API.Requests.Responses;
 using osu.Game.Overlays.BeatmapListing;
@@ -39,6 +42,12 @@ namespace osu.Game.Overlays
         [Resolved]
         private IAPIProvider api { get; set; }
 
+        [Resolved]
+        private BeatmapSetOverlay beatmapSetOverlay { get; set; }
+
+        [Resolved]
+        private BeatmapModelDownloader beatmaps { get; set; }
+
         private IBindable<APIUser> apiUser;
 
         private Container panelTarget;
@@ -46,9 +55,35 @@ namespace osu.Game.Overlays
 
         private BeatmapListingFilterControl filterControl => Header.FilterControl;
 
+        private readonly Random random = new Random();
+
         public BeatmapListingOverlay()
             : base(OverlayColourScheme.Blue)
         {
+        }
+
+        public override bool OnPressed(KeyBindingPressEvent<GlobalAction> e)
+        {
+            base.OnPressed(e);
+            if (e.Repeat)
+                return false;
+            if (e.Action != GlobalAction.SelectNextRandom && e.Action != GlobalAction.SelectPreviousRandom)
+                return false;
+
+            APIBeatmapSet randomSet = foundContent[random.Next(0, foundContent.Count)].BeatmapSet;
+
+            switch (e.Action)
+            {
+                case GlobalAction.SelectNextRandom:
+                    beatmapSetOverlay.FetchAndShowBeatmapSet(randomSet.OnlineID);
+                    return true;
+
+                case GlobalAction.SelectPreviousRandom:
+                    beatmaps.Download(randomSet);
+                    return true;
+            }
+
+            return false;
         }
 
         [BackgroundDependencyLoader]
