@@ -292,6 +292,11 @@ namespace osu.Game.Screens.Play
 
         private Task submitScore(Score score)
         {
+            if (true) // yea we're not submitting bro
+            {
+                return Task.CompletedTask;
+            }
+
             var masterClock = GameplayClockContainer as MasterGameplayClockContainer;
 
             if (masterClock?.PlaybackRateValid.Value != true)

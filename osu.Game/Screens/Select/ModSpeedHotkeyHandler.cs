@@ -42,12 +42,12 @@ namespace osu.Game.Screens.Select
 
         private void storeLastActiveRateAdjustMod()
         {
-            lastActiveRateAdjustMod = (ModRateAdjust?)selectedMods.Value.OfType<ModRateAdjust>().SingleOrDefault()?.DeepClone() ?? lastActiveRateAdjustMod;
+            lastActiveRateAdjustMod = (ModRateAdjust?)selectedMods.Value.OfType<ModRateAdjust>().FirstOrDefault()?.DeepClone() ?? lastActiveRateAdjustMod;
         }
 
         public bool ChangeSpeed(double delta, IEnumerable<Mod> availableMods)
         {
-            double targetSpeed = (selectedMods.Value.OfType<ModRateAdjust>().SingleOrDefault()?.SpeedChange.Value ?? 1) + delta;
+            double targetSpeed = (selectedMods.Value.OfType<ModRateAdjust>().FirstOrDefault()?.SpeedChange.Value ?? 1) + delta;
 
             if (Precision.AlmostEquals(targetSpeed, 1, 0.005))
             {
@@ -61,14 +61,14 @@ namespace osu.Game.Screens.Select
             if (lastActiveRateAdjustMod is ModDaycore || lastActiveRateAdjustMod is ModNightcore)
             {
                 targetMod = targetSpeed < 1
-                    ? availableMods.OfType<ModDaycore>().SingleOrDefault()
-                    : availableMods.OfType<ModNightcore>().SingleOrDefault();
+                    ? availableMods.OfType<ModDaycore>().FirstOrDefault()
+                    : availableMods.OfType<ModNightcore>().FirstOrDefault();
             }
             else
             {
                 targetMod = targetSpeed < 1
-                    ? availableMods.OfType<ModHalfTime>().SingleOrDefault()
-                    : availableMods.OfType<ModDoubleTime>().SingleOrDefault();
+                    ? availableMods.OfType<ModHalfTime>().FirstOrDefault()
+                    : availableMods.OfType<ModDoubleTime>().FirstOrDefault();
             }
 
             if (targetMod == null)

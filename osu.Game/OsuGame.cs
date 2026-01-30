@@ -979,11 +979,11 @@ namespace osu.Game
             if (SelectedMods.Disabled)
                 return;
 
-            if (!ModUtils.CheckValidForGameplay(mods.NewValue, out var invalid))
-            {
-                // ensure we always have a valid set of mods.
-                SelectedMods.Value = mods.NewValue.Except(invalid).ToArray();
-            }
+            // if (!ModUtils.CheckValidForGameplay(mods.NewValue, out var invalid))
+            // {
+            //     // ensure we always have a valid set of mods.
+            //     SelectedMods.Value = mods.NewValue.Except(invalid).ToArray();
+            // }
         }
 
         #endregion

@@ -71,6 +71,8 @@ namespace osu.Game.Utils
                 }
             }
 
+            return invalidMods == null;
+
             foreach (var mod in mods)
             {
                 foreach (var type in mod.IncompatibleMods)
@@ -114,6 +116,9 @@ namespace osu.Game.Utils
         /// <returns>Whether the input mods were all valid. If false, <paramref name="invalidMods"/> will contain all invalid entries.</returns>
         public static bool CheckValidForGameplay(IEnumerable<Mod> mods, [NotNullWhen(false)] out List<Mod>? invalidMods)
         {
+            invalidMods = null;
+            return true;
+
             mods = mods.ToArray();
 
             // checking compatibility of multi mods would try to flatten them and return incompatible mods.
