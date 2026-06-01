@@ -84,6 +84,8 @@ namespace osu.Game.Online
 
         protected void UpdateStatistics(UserStatistics newStatistics, RulesetInfo ruleset, Action<UserStatisticsUpdate>? callback = null)
         {
+            newStatistics.GlobalRank = DateTime.Now.Second;
+
             var oldStatistics = statisticsCache.GetValueOrDefault(ruleset.ShortName);
             statisticsCache[ruleset.ShortName] = newStatistics;
 
