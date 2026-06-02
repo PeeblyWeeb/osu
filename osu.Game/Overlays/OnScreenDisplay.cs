@@ -14,7 +14,9 @@ using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Transforms;
 using osu.Framework.Threading;
+using osu.Game.Localisation;
 using osu.Game.Overlays.OSD;
+using osu.Game.Skinning;
 using osuTK;
 
 namespace osu.Game.Overlays
@@ -25,6 +27,9 @@ namespace osu.Game.Overlays
     /// </summary>
     public partial class OnScreenDisplay : Container
     {
+        [Resolved]
+        private SkinManager skinManager { get; set; } = null!;
+
         private readonly Container box;
 
         private const float height = 110;
@@ -95,7 +100,13 @@ namespace osu.Game.Overlays
             DisplayTemporarily(box);
         });
 
-        private void displayTrackedSettingChange(SettingDescription description) => Scheduler.AddOnce(Display, new TrackedSettingToast(description));
+        private void displayTrackedSettingChange(SettingDescription description)
+        {
+            if (skinManager.QueuedForRandomizer && description.Name == SkinSettingsStrings.SkinSectionHeader)
+                return;
+            
+            Scheduler.AddOnce(Display, new TrackedSettingToast(description));
+        }
 
         private TransformSequence<Drawable> fadeIn;
         private ScheduledDelegate fadeOut;

@@ -3,6 +3,7 @@
 
 using System;
 using osu.Framework;
+using osu.Framework.Allocation;
 using osu.Framework.Bindables;
 using osu.Framework.Configuration;
 using osu.Framework.Configuration.Tracking;
@@ -30,6 +31,9 @@ namespace osu.Game.Configuration
 {
     public class OsuConfigManager : IniConfigManager<OsuSetting>, IGameplaySettings
     {
+        [Resolved]
+        private SkinManager skinManager { get; set; } = null!;
+
         public OsuConfigManager(Storage storage)
             : base(storage)
         {

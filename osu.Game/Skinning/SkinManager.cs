@@ -43,6 +43,9 @@ namespace osu.Game.Skinning
         /// </summary>
         public Skin DefaultClassicSkin { get; }
 
+        public bool QueuedForRandomizer = false;
+        public DateTime LastRandomizerEvent = DateTime.Now;
+
         private readonly AudioManager audio;
 
         private readonly Scheduler scheduler;

@@ -28,6 +28,9 @@ namespace osu.Game.Rulesets.Osu.Configuration
             SetDefault(OsuRulesetSetting.ReplayCursorPathEnabled, false);
             SetDefault(OsuRulesetSetting.ReplayCursorHideEnabled, false);
             SetDefault(OsuRulesetSetting.ReplayAnalysisDisplayLength, 800);
+
+            SetDefault(OsuRulesetSetting.SkinRandomizeChance, 5.0, 0.0, 100.0, 0.1);
+            SetDefault(OsuRulesetSetting.SkinRandomizeDelay, 500, 0, 10000);
         }
     }
 
@@ -45,5 +48,9 @@ namespace osu.Game.Rulesets.Osu.Configuration
         ReplayCursorPathEnabled,
         ReplayCursorHideEnabled,
         ReplayAnalysisDisplayLength,
+
+        // FuckassSkinRng
+        SkinRandomizeChance,
+        SkinRandomizeDelay,
     }
 }

@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using NUnit.Framework.Internal;
 using osu.Framework.Allocation;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
@@ -13,6 +14,7 @@ using osu.Framework.Utils;
 using osu.Game.Graphics.Containers;
 using osu.Game.Rulesets.Judgements;
 using osu.Game.Rulesets.Objects.Drawables;
+using osu.Game.Rulesets.Osu.Configuration;
 using osu.Game.Rulesets.Osu.Judgements;
 using osu.Game.Rulesets.Osu.Skinning;
 using osu.Game.Rulesets.Osu.Skinning.Default;
@@ -21,6 +23,7 @@ using osu.Game.Rulesets.Scoring;
 using osu.Game.Skinning;
 using osuTK;
 using osuTK.Graphics;
+using Logger = osu.Framework.Logging.Logger;
 
 namespace osu.Game.Rulesets.Osu.Objects.Drawables
 {
@@ -39,6 +42,12 @@ namespace osu.Game.Rulesets.Osu.Objects.Drawables
 
         private Container scaleContainer = null!;
         private ShakeContainer shakeContainer = null!;
+
+        [Resolved]
+        private SkinManager skinManager { get; set; } = null!;
+
+        [Resolved]
+        private OsuRulesetConfigManager config { get; set; } = null!;
 
         public DrawableHitCircle()
             : this(null)
@@ -95,6 +104,22 @@ namespace osu.Game.Rulesets.Osu.Objects.Drawables
             });
 
             Size = HitArea.DrawSize;
+
+            HitArea.Hit += () =>
+            {
+                if (Random.Shared.Next(1, 100) > 100 - config.GetBindable<double>(OsuRulesetSetting.SkinRandomizeChance).Value)
+                {
+                    if ((DateTime.Now - skinManager.LastRandomizerEvent).TotalMilliseconds < config.GetBindable<int>(OsuRulesetSetting.SkinRandomizeDelay).Value)
+                    {
+                        return;
+                    }
+                    skinManager.LastRandomizerEvent = DateTime.Now;
+
+                    skinManager.QueuedForRandomizer = true;
+                    skinManager.SelectRandomSkin();
+                    skinManager.QueuedForRandomizer = false;
+                }
+            };
 
             PositionBindable.BindValueChanged(_ => UpdatePosition());
             StackHeightBindable.BindValueChanged(_ => UpdatePosition());
@@ -289,6 +314,7 @@ namespace osu.Game.Rulesets.Osu.Objects.Drawables
                         {
                             Hit();
                             HitAction ??= e.Action;
+
                             return true;
                         }
 

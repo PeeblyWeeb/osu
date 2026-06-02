@@ -57,6 +57,18 @@ namespace osu.Game.Rulesets.Osu.UI
                     Caption = RulesetSettingsStrings.PlayfieldBorderStyle,
                     Current = config.GetBindable<PlayfieldBorderStyle>(OsuRulesetSetting.PlayfieldBorderStyle),
                 }),
+                new SettingsItemV2(new FormSliderBar<double>
+                {
+                    Caption = "Skin Randomize Chance",
+                    Current = config.GetBindable<double>(OsuRulesetSetting.SkinRandomizeChance),
+                    LabelFormat = v => new LocalisableString($"{v}% Chance")
+                }),
+                new SettingsItemV2(new FormSliderBar<int>
+                {
+                    Caption = "Skin Randomize Delay",
+                    Current = config.GetBindable<int>(OsuRulesetSetting.SkinRandomizeDelay),
+                    LabelFormat = v => new LocalisableString($"{v}ms")
+                }),
             };
         }
     }
