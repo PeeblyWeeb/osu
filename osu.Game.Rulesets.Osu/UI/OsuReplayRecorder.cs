@@ -1,6 +1,7 @@
 ﻿// Copyright (c) ppy Pty Ltd <contact@ppy.sh>. Licensed under the MIT Licence.
 // See the LICENCE file in the repository root for full licence text.
 
+using System;
 using System.Collections.Generic;
 using osu.Game.Rulesets.Osu.Replays;
 using osu.Game.Rulesets.Replays;
@@ -12,12 +13,20 @@ namespace osu.Game.Rulesets.Osu.UI
 {
     public partial class OsuReplayRecorder : ReplayRecorder<OsuAction>
     {
-        public OsuReplayRecorder(Score score)
+        public Action<OsuReplayFrame>? PreFrameHandle;
+        public OsuReplayRecorder(Score score, Action<OsuReplayFrame>? preFrameHandle)
             : base(score)
         {
+            PreFrameHandle = preFrameHandle;
         }
 
         protected override ReplayFrame HandleFrame(Vector2 mousePosition, List<OsuAction> actions, ReplayFrame previousFrame)
-            => new OsuReplayFrame(Time.Current, mousePosition, actions.ToArray());
+        {
+            var frame = new OsuReplayFrame(Time.Current, mousePosition, actions.ToArray());
+
+            PreFrameHandle?.Invoke(frame);
+
+            return frame;
+        }
     }
 }

@@ -39,9 +39,23 @@ namespace osu.Game.Rulesets.Osu.UI
         {
         }
 
+        public Action<OsuReplayFrame>? PreFrameHandle;
+
         [BackgroundDependencyLoader]
-        private void load(ReplayPlayer? replayPlayer)
+        private void load(ReplayPlayer? replayPlayer, Player? player)
         {
+            if (player != null)
+            {
+                RealtimeReplayAnalysisOverlay analysisOverlay;
+                PlayfieldAdjustmentContainer.Add(analysisOverlay = new RealtimeReplayAnalysisOverlay(null));
+                Overlays.Add(analysisOverlay.CreateProxy().With(p => p.Depth = float.NegativeInfinity));
+
+                PreFrameHandle += (frame) =>
+                {
+                    analysisOverlay.ParseReplayFrame(frame);
+                };
+            }
+
             if (replayPlayer != null)
             {
                 ReplayAnalysisOverlay analysisOverlay;
@@ -77,7 +91,7 @@ namespace osu.Game.Rulesets.Osu.UI
 
         protected override ReplayInputHandler CreateReplayInputHandler(Replay replay) => new OsuFramedReplayInputHandler(replay);
 
-        protected override ReplayRecorder CreateReplayRecorder(Score score) => new OsuReplayRecorder(score);
+        protected override ReplayRecorder CreateReplayRecorder(Score score) => new OsuReplayRecorder(score, PreFrameHandle);
 
         public override double GameplayStartTime
         {
